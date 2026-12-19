@@ -18,6 +18,7 @@ import {
   Minus,
   Monitor,
   Navigation,
+  Package,
   Plus,
   RotateCcw,
   RotateCw,
@@ -59,6 +60,7 @@ interface CloneEditorPaneProps {
   onResetDraft: () => void;
   onStartClone: () => void;
   onOpenManifestPreview: () => void;
+  onDownloadDebugApk: () => void;
   onExportSettingsJson: () => void;
   onImportSettingsJson: (file: File) => void;
   onNotify: (message: string) => void;
@@ -106,6 +108,7 @@ export const CloneEditorPane: React.FC<CloneEditorPaneProps> = ({
   onResetDraft,
   onStartClone,
   onOpenManifestPreview,
+  onDownloadDebugApk,
   onExportSettingsJson,
   onImportSettingsJson,
   onNotify,
@@ -351,6 +354,15 @@ export const CloneEditorPane: React.FC<CloneEditorPaneProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={onDownloadDebugApk}
+            className="px-2.5 py-2 rounded-md text-xs font-semibold text-[#1565C0] dark:text-[#64B5F6] bg-[#E3F2FD]/80 dark:bg-[#1976D2]/18 hover:bg-[#BBDEFB] dark:hover:bg-[#1976D2]/28 flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            title="Download app-debug.apk"
+          >
+            <Package className="w-4 h-4" />
+            <span className="hidden sm:inline">app-debug.apk</span>
+          </button>
           <button
             type="button"
             onClick={onOpenManifestPreview}

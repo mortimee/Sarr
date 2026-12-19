@@ -2,6 +2,7 @@ import React, { useMemo, useState, useRef, useEffect } from 'react';
 import {
   Download,
   MoreVertical,
+  Package,
   Play,
   Plus,
   RotateCcw,
@@ -39,6 +40,9 @@ interface AppListPaneProps {
   onDeleteApk: (apk: ApkRecord) => void;
   onOpenAddApk: () => void;
   onExportAppJson: (app: AppItem) => void;
+  onDownloadAppDebugApk: (app: AppItem) => void;
+  onDownloadCloneDebugApk: (clone: ClonedApp) => void;
+  onDownloadApkDebugFile: (apk: ApkRecord) => void;
 }
 
 function formatShortDate(iso: string): string {
@@ -67,6 +71,9 @@ export const AppListPane: React.FC<AppListPaneProps> = ({
   onDeleteApk,
   onOpenAddApk,
   onExportAppJson,
+  onDownloadAppDebugApk,
+  onDownloadCloneDebugApk,
+  onDownloadApkDebugFile,
 }) => {
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const menuContainerRef = useRef<HTMLDivElement | null>(null);
@@ -289,6 +296,17 @@ export const AppListPane: React.FC<AppListPaneProps> = ({
                             type="button"
                             onClick={() => {
                               setOpenMenuId(null);
+                              onDownloadAppDebugApk(app);
+                            }}
+                            className="w-full px-4 py-2 text-left flex items-center gap-3 text-[#1565C0] dark:text-[#64B5F6] hover:bg-[#E3F2FD]/60 dark:hover:bg-[#1976D2]/15 font-medium"
+                          >
+                            <Package className="w-4 h-4" />
+                            app-debug.apk
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setOpenMenuId(null);
                               onExportAppJson(app);
                             }}
                             className="w-full px-4 py-2 text-left flex items-center gap-3 text-[#1F2937] dark:text-[#E5E7EB] hover:bg-black/5 dark:hover:bg-white/8"
@@ -395,6 +413,17 @@ export const AppListPane: React.FC<AppListPaneProps> = ({
                               type="button"
                               onClick={() => {
                                 setOpenMenuId(null);
+                                onDownloadCloneDebugApk(clone);
+                              }}
+                              className="w-full px-4 py-2 text-left flex items-center gap-3 text-[#1565C0] dark:text-[#64B5F6] hover:bg-[#E3F2FD]/60 dark:hover:bg-[#1976D2]/15 font-medium"
+                            >
+                              <Package className="w-4 h-4" />
+                              app-debug.apk
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setOpenMenuId(null);
                                 onExportCloneJson(clone);
                               }}
                               className="w-full px-4 py-2 text-left flex items-center gap-3 text-[#1F2937] dark:text-[#E5E7EB] hover:bg-black/5 dark:hover:bg-white/8"
@@ -482,6 +511,15 @@ export const AppListPane: React.FC<AppListPaneProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onDownloadApkDebugFile(apk)}
+                      className="w-9 h-9 rounded-full flex items-center justify-center text-[#1976D2] dark:text-[#64B5F6] hover:bg-[#E3F2FD] dark:hover:bg-[#1976D2]/20 transition-colors"
+                      aria-label={`Download debug APK for ${apk.appName}`}
+                      title="Download app-debug.apk"
+                    >
+                      <Download className="w-4 h-4" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => onCloneFromApk(apk)}

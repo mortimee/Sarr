@@ -68,6 +68,7 @@ interface CloneProgressDialogProps {
   onCancel: () => void;
   onInstall: () => void;
   onSaveRecipe: () => void;
+  onDownloadDebugApk: () => void;
   onDone: () => void;
 }
 
@@ -83,6 +84,7 @@ export const CloneProgressDialog: React.FC<CloneProgressDialogProps> = ({
   onCancel,
   onInstall,
   onSaveRecipe,
+  onDownloadDebugApk,
   onDone,
 }) => {
   if (!open) return null;
@@ -142,7 +144,7 @@ export const CloneProgressDialog: React.FC<CloneProgressDialogProps> = ({
           )}
         </div>
 
-        <div className="px-4 py-3 bg-[#F8F9FA] dark:bg-[#1B1B1B] border-t border-black/6 dark:border-white/8 flex items-center justify-end gap-2">
+        <div className="px-4 py-3 bg-[#F8F9FA] dark:bg-[#1B1B1B] border-t border-black/6 dark:border-white/8 flex flex-wrap items-center justify-end gap-2">
           {!isComplete ? (
             <button
               type="button"
@@ -156,23 +158,30 @@ export const CloneProgressDialog: React.FC<CloneProgressDialogProps> = ({
               <button
                 type="button"
                 onClick={onDone}
-                className="px-3.5 py-2 rounded-md text-xs font-semibold text-[#4B5563] dark:text-[#B0B0B0] hover:bg-black/5 dark:hover:bg-white/8 uppercase tracking-wide"
+                className="px-3 py-2 rounded-md text-xs font-semibold text-[#4B5563] dark:text-[#B0B0B0] hover:bg-black/5 dark:hover:bg-white/8 uppercase tracking-wide"
               >
                 Done
               </button>
               <button
                 type="button"
                 onClick={onSaveRecipe}
-                className="px-3.5 py-2 rounded-md text-xs font-semibold text-[#1976D2] dark:text-[#64B5F6] hover:bg-[#E3F2FD] dark:hover:bg-[#1976D2]/20 uppercase tracking-wide"
+                className="px-3 py-2 rounded-md text-xs font-semibold text-[#4B5563] dark:text-[#D1D5DB] hover:bg-black/5 dark:hover:bg-white/8 uppercase tracking-wide"
               >
-                Save JSON
+                JSON
+              </button>
+              <button
+                type="button"
+                onClick={onDownloadDebugApk}
+                className="px-3 py-2 rounded-md text-xs font-semibold text-[#1565C0] dark:text-[#64B5F6] bg-[#E3F2FD] dark:bg-[#1976D2]/20 hover:bg-[#BBDEFB] dark:hover:bg-[#1976D2]/30 whitespace-nowrap"
+              >
+                app-debug.apk
               </button>
               <button
                 type="button"
                 onClick={onInstall}
                 className="px-4 py-2 rounded-md bg-[#1976D2] hover:bg-[#1565C0] text-white text-xs font-semibold uppercase tracking-wide transition-colors"
               >
-                Install app
+                Install
               </button>
             </>
           )}

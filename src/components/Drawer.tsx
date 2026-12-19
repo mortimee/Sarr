@@ -2,6 +2,7 @@ import React from 'react';
 import {
   Archive,
   CopyCheck,
+  Download,
   Info,
   Moon,
   Settings,
@@ -21,6 +22,7 @@ interface DrawerProps {
   onToggleDarkMode: () => void;
   onOpenSettings: () => void;
   onOpenAbout: () => void;
+  onDownloadDebugApk: () => void;
   appCount: number;
   clonedCount: number;
   apkCount: number;
@@ -35,6 +37,7 @@ export const Drawer: React.FC<DrawerProps> = ({
   onToggleDarkMode,
   onOpenSettings,
   onOpenAbout,
+  onDownloadDebugApk,
   appCount,
   clonedCount,
   apkCount,
@@ -144,6 +147,18 @@ export const Drawer: React.FC<DrawerProps> = ({
             <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
               {darkMode ? 'On' : 'Off'}
             </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onDownloadDebugApk();
+            }}
+            className="w-full flex items-center gap-4 px-5 py-3 text-sm font-medium text-[#1565C0] dark:text-[#64B5F6] hover:bg-[#E3F2FD]/60 dark:hover:bg-[#1976D2]/15 transition-colors"
+          >
+            <Download className="w-5 h-5" />
+            Download app-debug.apk
           </button>
 
           <button
