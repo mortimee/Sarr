@@ -357,11 +357,11 @@ export const CloneEditorPane: React.FC<CloneEditorPaneProps> = ({
           <button
             type="button"
             onClick={onDownloadDebugApk}
-            className="px-2.5 py-2 rounded-md text-xs font-semibold text-[#1565C0] dark:text-[#64B5F6] bg-[#E3F2FD]/80 dark:bg-[#1976D2]/18 hover:bg-[#BBDEFB] dark:hover:bg-[#1976D2]/28 flex items-center gap-1.5 whitespace-nowrap transition-colors"
+            className="px-2.5 py-2 rounded-md text-xs font-semibold text-[#1565C0] dark:text-[#64B5F6] bg-[#E3F2FD]/85 dark:bg-[#1976D2]/20 hover:bg-[#BBDEFB] dark:hover:bg-[#1976D2]/30 flex items-center gap-1.5 whitespace-nowrap transition-colors"
             title="Download app-debug.apk"
           >
-            <Package className="w-4 h-4" />
-            <span className="hidden sm:inline">app-debug.apk</span>
+            <Package className="w-4 h-4 shrink-0" />
+            <span>app-debug.apk</span>
           </button>
           <button
             type="button"

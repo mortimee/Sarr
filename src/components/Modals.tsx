@@ -790,3 +790,115 @@ export const AboutModal: React.FC<AboutModalProps> = ({ open, onClose }) => {
     </ModalShell>
   );
 };
+
+interface DebugApkDownloadModalProps {
+  open: boolean;
+  appName: string;
+  targetPackageName: string;
+  versionName: string;
+  onClose: () => void;
+  onDownloadCustom: () => void;
+  onNotify: (message: string) => void;
+}
+
+export const DebugApkDownloadModal: React.FC<DebugApkDownloadModalProps> = ({
+  open,
+  appName,
+  targetPackageName,
+  versionName,
+  onClose,
+  onDownloadCustom,
+  onNotify,
+}) => {
+  if (!open) return null;
+
+  const directUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/app-debug.apk`
+      : '/app-debug.apk';
+
+  const handleCopyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(directUrl);
+      onNotify('Copied /app-debug.apk URL');
+    } catch {
+      onNotify('Copy failed — use the Download button');
+    }
+  };
+
+  return (
+    <ModalShell title="Download app-debug.apk" onClose={onClose} maxWidth="max-w-md">
+      <div className="p-5 space-y-4">
+        <div className="p-3.5 rounded-lg bg-[#F4F8FD] dark:bg-[#1976D2]/12 border border-[#1976D2]/18 space-y-1">
+          <div className="text-sm font-semibold text-[#111827] dark:text-[#F5F5F5]">
+            {appName}
+          </div>
+          <div className="text-xs font-mono text-[#1565C0] dark:text-[#64B5F6] break-all">
+            {targetPackageName}
+          </div>
+          <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF] tabular-nums">
+            Version {versionName} · debug build · ZIP/APK archive
+          </div>
+        </div>
+
+        <div className="text-xs text-[#4B5563] dark:text-[#D1D5DB] leading-relaxed">
+          Choose the direct static <span className="font-mono font-medium">/app-debug.apk</span> file or generate a fresh package containing your active cloning options for <strong>{appName}</strong>.
+        </div>
+
+        <div className="rounded-lg border border-black/8 dark:border-white/10 divide-y divide-black/6 dark:divide-white/8 text-xs">
+          <div className="px-3.5 py-2 flex justify-between">
+            <span className="font-mono text-[#1F2937] dark:text-[#EDEDED]">AndroidManifest.xml</span>
+            <span className="text-[#6B7280] dark:text-[#9CA3AF]">debuggable</span>
+          </div>
+          <div className="px-3.5 py-2 flex justify-between">
+            <span className="font-mono text-[#1F2937] dark:text-[#EDEDED]">assets/opencloner-config.json</span>
+            <span className="text-[#6B7280] dark:text-[#9CA3AF]">options</span>
+          </div>
+          <div className="px-3.5 py-2 flex justify-between">
+            <span className="font-mono text-[#1F2937] dark:text-[#EDEDED]">META-INF/MANIFEST.MF</span>
+            <span className="text-[#6B7280] dark:text-[#9CA3AF]">checksums</span>
+          </div>
+          <div className="px-3.5 py-2 flex justify-between">
+            <span className="font-mono text-[#1F2937] dark:text-[#EDEDED]">README.txt</span>
+            <span className="text-[#6B7280] dark:text-[#9CA3AF]">build notes</span>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
+          Unsigned web export package ready for inspection or Android SDK build-tools (<span className="font-mono">aapt2</span> / <span className="font-mono">zipalign</span> / <span className="font-mono">apksigner</span>).
+        </p>
+
+        <div className="flex flex-col gap-2 pt-1">
+          <button
+            type="button"
+            onClick={onDownloadCustom}
+            className="w-full py-2.5 px-4 rounded-md bg-[#1976D2] hover:bg-[#1565C0] text-white text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            Download customized app-debug.apk
+          </button>
+
+          <div className="grid grid-cols-2 gap-2">
+            <a
+              href="/app-debug.apk"
+              download="app-debug.apk"
+              onClick={() => onNotify('Downloading /app-debug.apk')}
+              className="py-2 px-3 rounded-md border border-[#1976D2]/35 text-[#1565C0] dark:text-[#64B5F6] hover:bg-[#E3F2FD] dark:hover:bg-[#1976D2]/20 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Direct file
+            </a>
+            <button
+              type="button"
+              onClick={handleCopyUrl}
+              className="py-2 px-3 rounded-md border border-black/12 dark:border-white/15 text-[#374151] dark:text-[#E5E7EB] hover:bg-black/5 dark:hover:bg-white/10 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              Copy URL
+            </button>
+          </div>
+        </div>
+      </div>
+    </ModalShell>
+  );
+};

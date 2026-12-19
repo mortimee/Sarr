@@ -119,18 +119,8 @@ function buildZipArchive(entries: ZipEntry[]): Uint8Array {
   return output;
 }
 
-async function sha256Base64(data: Uint8Array): Promise<string> {
-  if (typeof crypto !== 'undefined' && crypto.subtle) {
-    const buffer = data.slice().buffer as ArrayBuffer;
-    const digest = await crypto.subtle.digest('SHA-256', buffer);
-    const bytes = new Uint8Array(digest);
-    let binary = '';
-    for (let i = 0; i < bytes.length; i++) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-    return btoa(binary);
-  }
-  return '';
+function crc32Hex(data: Uint8Array): string {
+  return crc32(data).toString(16).padStart(8, '0').toUpperCase();
 }
 
 export interface DebugApkInput {
@@ -146,12 +136,12 @@ export interface DebugApkInput {
   fileName?: string;
 }
 
-/**
- * Generates and downloads a valid ZIP-structured `app-debug.apk` package archive
- * containing the debug AndroidManifest.xml, Open Cloner configuration JSON,
- * META-INF SHA-256 manifest, and build notes.
- */
-export async function downloadDebugApk(input: DebugApkInput): Promise<string> {
+export function buildDebugApkBlob(input: DebugApkInput): {
+  blob: Blob;
+  fileName: string;
+  sizeBytes: number;
+  manifestXml: string;
+} {
   const encoder = new TextEncoder();
   const debugOptions: Record<string, OptionValue> = {
     ...input.options,
@@ -200,7 +190,7 @@ export async function downloadDebugApk(input: DebugApkInput): Promise<string> {
     'Contents:',
     '- AndroidManifest.xml (configured debug manifest)',
     '- assets/opencloner-config.json (full icon & clone options recipe)',
-    '- META-INF/MANIFEST.MF (SHA-256 digests)',
+    '- META-INF/MANIFEST.MF (CRC-32 entry checksums)',
     '',
     'Note: This file was exported client-side from the Open Cloner web workbench.',
     'It is a valid ZIP archive for inspection, backup, or Android build tooling.',
@@ -212,28 +202,20 @@ export async function downloadDebugApk(input: DebugApkInput): Promise<string> {
   const configBytes = encoder.encode(configPayload);
   const readmeBytes = encoder.encode(readmeText);
 
-  const [manifestHash, configHash, readmeHash] = await Promise.all([
-    sha256Base64(manifestBytes),
-    sha256Base64(configBytes),
-    sha256Base64(readmeBytes),
-  ]);
-
   const metaInfManifest = [
     'Manifest-Version: 1.0',
     'Created-By: Open Cloner Debug Packager',
     '',
     'Name: AndroidManifest.xml',
-    manifestHash ? `SHA-256-Digest: ${manifestHash}` : '',
+    `CRC32-Digest: ${crc32Hex(manifestBytes)}`,
     '',
     'Name: assets/opencloner-config.json',
-    configHash ? `SHA-256-Digest: ${configHash}` : '',
+    `CRC32-Digest: ${crc32Hex(configBytes)}`,
     '',
     'Name: README.txt',
-    readmeHash ? `SHA-256-Digest: ${readmeHash}` : '',
+    `CRC32-Digest: ${crc32Hex(readmeBytes)}`,
     '',
-  ]
-    .filter((line, idx, arr) => line !== '' || arr[idx - 1] !== '')
-    .join('\r\n');
+  ].join('\r\n');
 
   const zipBytes = buildZipArchive([
     { name: 'AndroidManifest.xml', content: manifestBytes },
@@ -242,19 +224,30 @@ export async function downloadDebugApk(input: DebugApkInput): Promise<string> {
     { name: 'META-INF/MANIFEST.MF', content: encoder.encode(metaInfManifest) },
   ]);
 
-  const finalFileName = input.fileName || 'app-debug.apk';
+  const fileName = input.fileName || 'app-debug.apk';
   const blob = new Blob([zipBytes.slice().buffer as ArrayBuffer], {
     type: 'application/vnd.android.package-archive',
   });
+
+  return { blob, fileName, sizeBytes: zipBytes.length, manifestXml };
+}
+
+/**
+ * Synchronously triggers download of a valid ZIP-structured `app-debug.apk`
+ * inside the user's click event so browsers and iframes preserve gesture activation.
+ */
+export function downloadDebugApk(input: DebugApkInput): string {
+  const { blob, fileName } = buildDebugApkBlob(input);
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = finalFileName;
+  link.download = fileName;
+  link.rel = 'noopener';
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-  return finalFileName;
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+  return fileName;
 }
 
 export function buildDebugApkFromApp(

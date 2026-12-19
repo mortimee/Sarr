@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpDown,
+  Download,
   Menu,
   MoreVertical,
   Plus,
@@ -35,6 +36,7 @@ import {
   AddApkModal,
   CloneProgressDialog,
   ConfirmDeleteModal,
+  DebugApkDownloadModal,
   LaunchCloneModal,
   ManifestPreviewModal,
   SettingsModal,
@@ -136,6 +138,7 @@ export default function App() {
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   const [addApkOpen, setAddApkOpen] = useState<boolean>(false);
   const [manifestOpen, setManifestOpen] = useState<boolean>(false);
+  const [debugApkOpen, setDebugApkOpen] = useState<boolean>(false);
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   const [aboutOpen, setAboutOpen] = useState<boolean>(false);
   const [launchClone, setLaunchClone] = useState<ClonedApp | null>(null);
@@ -212,6 +215,7 @@ export default function App() {
         setOverflowMenuOpen(false);
         setAddApkOpen(false);
         setManifestOpen(false);
+        setDebugApkOpen(false);
         setSettingsOpen(false);
         setAboutOpen(false);
         setLaunchClone(null);
@@ -547,9 +551,9 @@ export default function App() {
     notify('Workspace reset to defaults');
   };
 
-  const handleDownloadSelectedDebugApk = async () => {
+  const handleDownloadSelectedDebugApk = () => {
     try {
-      const fileName = await downloadDebugApk(
+      const fileName = downloadDebugApk(
         buildDebugApkFromApp(
           selectedApp,
           selectedDraft.cloneName || selectedApp.name,
@@ -564,12 +568,12 @@ export default function App() {
     }
   };
 
-  const handleDownloadAppDebugApk = async (app: AppItem) => {
+  const handleDownloadAppDebugApk = (app: AppItem) => {
     try {
       const count = clonedApps.filter((c) => c.sourceAppId === app.id).length;
       const draft = drafts[app.id] ?? createInitialDraft(app, count);
       const suffix = draft.customPackageSuffix.trim() || `clone${draft.cloneNumber}`;
-      const fileName = await downloadDebugApk(
+      const fileName = downloadDebugApk(
         buildDebugApkFromApp(
           app,
           draft.cloneName || app.name,
@@ -584,18 +588,18 @@ export default function App() {
     }
   };
 
-  const handleDownloadCloneDebugApk = async (clone: ClonedApp) => {
+  const handleDownloadCloneDebugApk = (clone: ClonedApp) => {
     try {
-      const fileName = await downloadDebugApk(buildDebugApkFromClone(clone));
+      const fileName = downloadDebugApk(buildDebugApkFromClone(clone));
       notify(`Downloaded ${fileName}`);
     } catch {
       notify('Failed to build debug APK');
     }
   };
 
-  const handleDownloadApkDebugFile = async (apk: ApkRecord) => {
+  const handleDownloadApkDebugFile = (apk: ApkRecord) => {
     try {
-      const fileName = await downloadDebugApk({
+      const fileName = downloadDebugApk({
         appName: apk.appName,
         sourcePackageName: apk.packageName.replace(/\.clone\d+$/, ''),
         targetPackageName: apk.packageName,
@@ -685,6 +689,16 @@ export default function App() {
               <div className="flex items-center gap-0.5 shrink-0">
                 <button
                   type="button"
+                  onClick={() => setDebugApkOpen(true)}
+                  className="h-9 px-2.5 sm:px-3 rounded-md bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 mr-1 whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+                  title="Download app-debug.apk"
+                  aria-label="Download app-debug.apk"
+                >
+                  <Download className="w-4 h-4 shrink-0" />
+                  <span className="hidden sm:inline">app-debug.apk</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setSearchOpen(true)}
                   className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
                   aria-label="Search apps"
@@ -746,7 +760,7 @@ export default function App() {
                         type="button"
                         onClick={() => {
                           setOverflowMenuOpen(false);
-                          void handleDownloadSelectedDebugApk();
+                          setDebugApkOpen(true);
                         }}
                         className="w-full px-4 py-2 text-left text-[#1565C0] dark:text-[#64B5F6] font-medium hover:bg-[#E3F2FD]/60 dark:hover:bg-[#1976D2]/15"
                       >
@@ -887,9 +901,9 @@ export default function App() {
               downloadJsonFile(app, `${app.packageName}.json`);
               notify(`Exported ${app.name} metadata`);
             }}
-            onDownloadAppDebugApk={(app) => void handleDownloadAppDebugApk(app)}
-            onDownloadCloneDebugApk={(clone) => void handleDownloadCloneDebugApk(clone)}
-            onDownloadApkDebugFile={(apk) => void handleDownloadApkDebugFile(apk)}
+            onDownloadAppDebugApk={(app) => handleDownloadAppDebugApk(app)}
+            onDownloadCloneDebugApk={(clone) => handleDownloadCloneDebugApk(clone)}
+            onDownloadApkDebugFile={(apk) => handleDownloadApkDebugFile(apk)}
           />
 
           {/* Mobile/list Add APK FAB */}
@@ -928,7 +942,7 @@ export default function App() {
             }}
             onStartClone={() => beginCloneProcess(selectedApp, selectedDraft)}
             onOpenManifestPreview={() => setManifestOpen(true)}
-            onDownloadDebugApk={() => void handleDownloadSelectedDebugApk()}
+            onDownloadDebugApk={() => setDebugApkOpen(true)}
             onExportSettingsJson={() => {
               downloadJsonFile(
                 {
@@ -960,7 +974,7 @@ export default function App() {
         onToggleDarkMode={() => setDarkMode((d) => !d)}
         onOpenSettings={() => setSettingsOpen(true)}
         onOpenAbout={() => setAboutOpen(true)}
-        onDownloadDebugApk={() => void handleDownloadSelectedDebugApk()}
+        onDownloadDebugApk={() => setDebugApkOpen(true)}
         appCount={apps.length}
         clonedCount={clonedApps.length}
         apkCount={apks.length}
@@ -984,9 +998,9 @@ export default function App() {
         onSaveRecipe={handleSaveRecipeJson}
         onDownloadDebugApk={() => {
           if (pendingCloneResult) {
-            void handleDownloadCloneDebugApk(pendingCloneResult);
+            handleDownloadCloneDebugApk(pendingCloneResult);
           } else {
-            void handleDownloadSelectedDebugApk();
+            handleDownloadSelectedDebugApk();
           }
         }}
         onDone={() => {
@@ -1012,6 +1026,16 @@ export default function App() {
         xml={manifestXml}
         fileName={`${targetPackageName}-AndroidManifest.xml`}
         onClose={() => setManifestOpen(false)}
+        onNotify={notify}
+      />
+
+      <DebugApkDownloadModal
+        open={debugApkOpen}
+        appName={selectedDraft.cloneName || selectedApp.name}
+        targetPackageName={targetPackageName}
+        versionName={selectedApp.versionName}
+        onClose={() => setDebugApkOpen(false)}
+        onDownloadCustom={handleDownloadSelectedDebugApk}
         onNotify={notify}
       />
 

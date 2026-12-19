@@ -455,23 +455,33 @@ export const AppListPane: React.FC<AppListPaneProps> = ({
 
         {activeTab === 'apks' && (
           <>
-            <div className="px-4 py-3 bg-[#F4F8FD] dark:bg-[#1976D2]/12 border-b border-black/6 dark:border-white/8 flex items-center justify-between gap-3">
+            <div className="px-4 py-3 bg-[#F4F8FD] dark:bg-[#1976D2]/12 border-b border-black/6 dark:border-white/8 flex flex-wrap items-center justify-between gap-2.5">
               <div className="min-w-0">
                 <p className="text-sm font-medium text-[#1F2937] dark:text-[#F3F4F6]">
                   APK library
                 </p>
                 <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                  Built clone recipes and imported APK files
+                  Download app-debug.apk or import local APKs
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={onOpenAddApk}
-                className="px-3.5 py-2 rounded-md bg-[#1976D2] hover:bg-[#1565C0] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
-              >
-                <Plus className="w-4 h-4" />
-                Add APK
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href="/app-debug.apk"
+                  download="app-debug.apk"
+                  className="px-3 py-2 rounded-md bg-white dark:bg-[#262626] border border-[#1976D2]/30 text-[#1565C0] dark:text-[#64B5F6] hover:bg-[#E3F2FD] dark:hover:bg-[#1976D2]/20 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  app-debug.apk
+                </a>
+                <button
+                  type="button"
+                  onClick={onOpenAddApk}
+                  className="px-3 py-2 rounded-md bg-[#1976D2] hover:bg-[#1565C0] text-white text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  Add APK
+                </button>
+              </div>
             </div>
             {filteredApks.length === 0 ? (
               <div className="px-6 py-16 text-center">
